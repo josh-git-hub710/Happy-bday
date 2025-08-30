@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Birthday Card</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      overflow: hidden;
+    }
+    .card {
+      background: white;
+      width: 350px;
+      height: 500px;
+      border-radius: 20px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      padding: 20px;
+      position: relative;
+      z-index: 2;
+      cursor: pointer;
+      transition: box-shadow 0.4s ease-in-out;
+    }
+    .card.active {
+      box-shadow: 0 0 30px 10px rgba(255, 75, 92, 0.6);
+    }
+    h1 {
+      color: #ff4b5c;
+      margin-top: 40px;
+      font-size: 2.2rem;
+      animation: fadeIn 2s ease-in-out;
+    }
+    p {
+      font-size: 1.1rem;
+      color: #333;
+      margin: 20px 0;
+      animation: fadeIn 3s ease-in-out;
+    }
+    .cake {
+      font-size: 4rem;
+      margin: 20px 0;
+      animation: bounce 2s infinite;
+    }
+    .footer {
+      position: absolute;
+      bottom: 20px;
+      width: 100%;
+      text-align: center;
+      font-weight: bold;
+      color: #ff4b5c;
+      animation: fadeIn 4s ease-in-out;
+    }
+    .balloon {
+      position: absolute;
+      font-size: 2rem;
+      animation: float 6s infinite ease-in-out;
+      z-index: 1;
+    }
+    @keyframes float {
+      0% { bottom: -50px; opacity: 0; }
+      30% { opacity: 1; }
+      100% { bottom: 110%; opacity: 0; }
+    }
+    .particle {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      opacity: 0.9;
+      pointer-events: none;
+      animation: explode 1s ease-out forwards;
+    }
+    @keyframes explode {
+      from { transform: translate(0,0) scale(1); opacity: 1; }
+      to { transform: translate(var(--x), var(--y)) scale(0.5); opacity: 0; }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Birthday Card -->
+  <div class="card" onclick="celebrate(event)">
+    <h1>Happy Birthday! 🎂</h1>
+    <div class="cake">🍰</div>
+    <p>Tap the card for music & fireworks!<br> Wishing you joy & happiness 🎉</p>
+    <div class="footer">🎊 Celebrate & Shine! 🎊</div>
+  </div>
+
+  <!-- Birthday Tune -->
+  <audio id="song" loop 
+    src="https://www.orangefreesounds.com/wp-content/uploads/2016/08/Happy-birthday-instrumental.mp3">
+  </audio>
+
+  <script>
+    function celebrate(e) {
+      const card = e.currentTarget;
+
+      // Play the song
+      const song = document.getElementById("song");
+      song.currentTime = 0;
+      song.play();
+
+      // Glow effect
+      card.classList.add("active");
+      setTimeout(() => card.classList.remove("active"), 600);
+
+      // Fireworks from center of card
+      const rect = card.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+
+      const colors = ["#ff4b5c", "#ffcc00", "#4b7bec", "#20bf6b", "#9b59b6", "#e84393"];
+      const numParticles = 25;
+      for (let i = 0; i < numParticles; i++) {
+        const angle = Math.random() * 2 * Math.PI;
+        const dist = 80 + Math.random() * 70;
+        const x = Math.cos(angle) * dist + "px";
+        const y = Math.sin(angle) * dist + "px";
+        const particle = document.createElement("div");
+        particle.className = "particle";
+        particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+        particle.style.left = centerX + "px";
+        particle.style.top = centerY + "px";
+        particle.style.setProperty("--x", x);
+        particle.style.setProperty("--y", y);
+        document.body.appendChild(particle);
+        setTimeout(() => particle.remove(), 1000);
+      }
+    }
+
+    // Extra floating balloons
+    setInterval(() => {
+      const balloon = document.createElement("div");
+      balloon.className = "balloon";
+      balloon.innerText = "🎈";
+      balloon.style.left = Math.random() * window.innerWidth + "px";
+      balloon.style.animationDuration = 6 + Math.random() * 5 + "s";
+      document.body.appendChild(balloon);
+      setTimeout(() => balloon.remove(), 12000);
+    }, 3000);
+  </script>
+</body>
+</html>
